@@ -67,7 +67,8 @@ jobs:
 
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/master'
+    # Skipped where Pages is not set up, e.g. in forks, so master stays green.
+    if: github.ref == 'refs/heads/master' && github.event.repository.has_pages
     runs-on: ubuntu-latest
     permissions:
       pages: write
