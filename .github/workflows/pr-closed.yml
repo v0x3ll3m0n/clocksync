@@ -1,0 +1,17 @@
+# Does nothing itself: when it finishes, pages.yml republishes the site without
+# the closed pull request. (GitHub blocks pull_request_target, which could
+# trigger pages.yml directly, by default in public repositories.)
+name: Pull request closed
+
+on:
+  pull_request:
+    branches: [master]
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  closed:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Pull request closed"

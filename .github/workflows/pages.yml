@@ -11,11 +11,8 @@ name: Pages
 
 on:
   workflow_run:
-    workflows: [Release]
+    workflows: [Release, Pull request closed]
     types: [completed]
-  pull_request_target:  # take the page down when a pull request closes
-    branches: [master]
-    types: [closed]
   workflow_dispatch:
 
 permissions: {}
