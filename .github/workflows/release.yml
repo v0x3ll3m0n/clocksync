@@ -54,6 +54,15 @@ jobs:
           name: firmware
           path: _site/downloads/*.bin
 
+      # The page needs a web server: unzip, run "python3 -m http.server" in
+      # the folder and open http://localhost:8000 in Chrome or Edge.
+      - name: Keep the browser installer with the run
+        if: github.event_name != 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: _site
+
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/master'
         with:
