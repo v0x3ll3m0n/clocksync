@@ -1,10 +1,6 @@
-# Builds the firmware for every board. Pull requests only test and build
-# (the images are attached to the run); pushes to master publish the browser
-# installer to GitHub Pages; v* tags attach the images to a GitHub release.
-# (The default github-pages environment only accepts deploys from the
-# default branch, so tags don't deploy.)
-#
-# One-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
+# Tests and builds the firmware and the browser installer for every board, and
+# attaches both to the run. v* tags also attach the images to a GitHub release.
+# pages.yml publishes the installer when a run finishes.
 name: Release
 
 on:
@@ -48,15 +44,17 @@ jobs:
         run: tools/build_installer.sh _site
 
       - name: Keep the firmware images with the run
-        if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: firmware
           path: _site/downloads/*.bin
 
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/master'
+      # The page needs a web server: unzip, run "python3 -m http.server" in
+      # the folder and open http://localhost:8000 in Chrome or Edge.
+      - name: Keep the browser installer with the run
+        uses: actions/upload-artifact@v4
         with:
+          name: installer
           path: _site
 
       - name: Attach images to the release
@@ -64,17 +62,3 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: _site/downloads/*.bin
-
-  deploy:
-    needs: build
-    if: github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
