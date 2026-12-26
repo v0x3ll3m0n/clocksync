@@ -1,0 +1,62 @@
+# Publishes the browser installer to GitHub Pages: master at the site root and
+# each open pull request at pr-<number>/. Pages replaces the whole site on
+# every deploy, so each run puts all of it together from the installers that
+# the Release workflow attached to its runs.
+#
+# Runs from master only, and never runs code from a pull request. Pull requests
+# from forks are not published.
+#
+# One-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
+name: Pages
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  pull_request_target:  # take the page down when a pull request closes
+    branches: [master]
+    types: [closed]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event.repository.has_pages &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read         # download installers from other runs
+      contents: read
+      id-token: write
+      pages: write
+      pull-requests: write  # post the link
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Put the site together
+        run: tools/assemble_pages.sh _site previews.txt
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Post the links on the pull requests
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: tools/comment_previews.sh previews.txt "$PAGE_URL"
