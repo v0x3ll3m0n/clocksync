@@ -1,5 +1,5 @@
 # Builds the firmware for every board. Pull requests only test and build
-# (the images are attached to the run); pushes to master publish the browser
+# (manual runs too; both attach the images to the run); pushes to master publish the browser
 # installer to GitHub Pages; v* tags attach the images to a GitHub release.
 # (The default github-pages environment only accepts deploys from the
 # default branch, so tags don't deploy.)
@@ -48,7 +48,7 @@ jobs:
         run: tools/build_installer.sh _site
 
       - name: Keep the firmware images with the run
-        if: github.event_name == 'pull_request'
+        if: github.event_name != 'push'
         uses: actions/upload-artifact@v4
         with:
           name: firmware
